@@ -1,0 +1,1893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Abdul Jobber Ideal Academy – Student Registry</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ════════════════════════════════
+   VARIABLES & RESET
+════════════════════════════════ */
+:root {
+  --bg: #0c1a28;
+  --bg2: #102035;
+  --bg3: #152840;
+  --gold: #d4a843;
+  --gold2: #f0c96b;
+  --teal: #2ec4b6;
+  --white: #eef3f8;
+  --muted: #7a9ab8;
+  --card: rgba(16,32,53,0.95);
+  --border: rgba(212,168,67,0.20);
+  --red: #e05c5c;
+  --green: #3ecf8e;
+  --r: 14px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--white);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 55% at 10% 10%, rgba(46,196,182,.07) 0%, transparent 55%),
+    radial-gradient(ellipse 70% 65% at 90% 85%, rgba(212,168,67,.07) 0%, transparent 55%);
+}
+button { cursor: pointer; font-family: 'DM Sans', sans-serif; }
+input, select, textarea { font-family: 'DM Sans', sans-serif; }
+[data-hidden] { display: none !important; }
+
+/* ════════════════════════════════
+   LOGIN
+════════════════════════════════ */
+#loginScreen {
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+  position: relative; z-index: 10;
+}
+.login-box {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 42px 28px;
+  width: 100%; max-width: 400px;
+  box-shadow: 0 32px 80px rgba(0,0,0,.55);
+  backdrop-filter: blur(16px);
+  animation: fadeUp .5s ease;
+}
+.login-crest {
+  width: 68px; height: 68px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 30px; margin: 0 auto 14px;
+  box-shadow: 0 0 30px rgba(212,168,67,.4);
+}
+.login-logo { text-align: center; margin-bottom: 26px; }
+.login-logo h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 18px; font-weight: 700;
+  color: var(--gold2); line-height: 1.35;
+}
+.login-logo p { color: var(--muted); font-size: 12px; margin-top: 3px; }
+.login-logo .credit { color: var(--gold); font-size: 10px; font-style: italic; opacity: .7; margin-top: 5px; }
+.field { margin-bottom: 16px; }
+.field label {
+  display: block; font-size: 11px; font-weight: 600;
+  color: var(--gold); letter-spacing: .08em;
+  text-transform: uppercase; margin-bottom: 6px;
+}
+.field input {
+  width: 100%; padding: 13px 15px;
+  background: rgba(255,255,255,.05);
+  border: 1px solid var(--border);
+  border-radius: 10px; color: var(--white);
+  font-size: 16px; outline: none;
+  -webkit-appearance: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+.field input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212,168,67,.15); }
+.btn-login {
+  width: 100%; padding: 14px;
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  border: none; border-radius: 10px;
+  font-size: 15px; font-weight: 700; color: #0c1a28;
+  box-shadow: 0 4px 20px rgba(212,168,67,.35);
+  transition: opacity .15s;
+}
+.btn-login:active { opacity: .82; }
+.login-error {
+  color: var(--red); font-size: 13px;
+  margin-top: 11px; text-align: center;
+  display: none;
+}
+.login-hint { font-size: 11px; color: var(--muted); text-align: center; margin-top: 13px; opacity: .6; }
+.login-footer { font-size: 10px; color: var(--gold); opacity: .55; text-align: center; margin-top: 14px; font-style: italic; }
+
+/* ════════════════════════════════
+   APP SHELL
+════════════════════════════════ */
+#appShell { display: none; }
+#appShell.visible { display: block; }
+
+/* ════════════════════════════════
+   HEADER
+════════════════════════════════ */
+header {
+  position: sticky; top: 0; z-index: 200;
+  background: rgba(12,26,40,.97);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center;
+  justify-content: space-between;
+  padding: 0 14px; height: 56px; gap: 8px;
+}
+.hdr-brand { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
+.hdr-crest {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; flex-shrink: 0;
+  box-shadow: 0 0 12px rgba(212,168,67,.4);
+}
+.hdr-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 13px; font-weight: 700; color: var(--gold2);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.hdr-sub { font-size: 10px; color: var(--muted); }
+.hdr-nav { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
+.nav-btn {
+  padding: 6px 10px; border-radius: 8px; border: none;
+  background: transparent; color: var(--muted);
+  font-size: 12px; font-weight: 500;
+  display: flex; align-items: center; gap: 5px;
+  transition: all .2s;
+}
+.nav-btn.active { background: rgba(212,168,67,.15); color: var(--gold2); }
+.nav-btn:active { opacity: .7; }
+.nav-lbl { display: none; }
+@media (min-width: 520px) { .nav-lbl { display: inline; } }
+.btn-logout {
+  padding: 6px 10px; border-radius: 8px;
+  background: rgba(224,92,92,.12); border: 1px solid rgba(224,92,92,.25);
+  color: #ff8080; font-size: 12px; font-weight: 500;
+  display: flex; align-items: center; gap: 4px;
+}
+.btn-logout:active { opacity: .7; }
+
+/* ════════════════════════════════
+   BOTTOM NAV (mobile only)
+════════════════════════════════ */
+.bnav {
+  display: none;
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 200;
+  background: rgba(12,26,40,.97);
+  backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  padding: 5px 0;
+  padding-bottom: max(5px, env(safe-area-inset-bottom));
+}
+.bnav-row { display: flex; justify-content: space-around; }
+@media (max-width: 600px) {
+  .bnav { display: block; }
+  .hdr-nav > * { display: none; }
+}
+.bb {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; gap: 2px;
+  padding: 6px 2px; border: none; background: transparent;
+  color: var(--muted); transition: color .2s;
+}
+.bb.active { color: var(--gold2); }
+.bb:active { opacity: .7; }
+.bb-icon { font-size: 19px; line-height: 1; }
+.bb-lbl { font-size: 9px; font-weight: 500; }
+
+/* ════════════════════════════════
+   MAIN / PAGES
+════════════════════════════════ */
+main {
+  position: relative; z-index: 1;
+  padding: 14px; max-width: 1400px; margin: 0 auto;
+  padding-bottom: calc(76px + env(safe-area-inset-bottom));
+}
+@media (min-width: 601px) { main { padding: 22px; padding-bottom: 40px; } }
+@media (min-width: 900px) { main { padding: 28px; } }
+.page { display: none; }
+.page.active { display: block; }
+
+/* ════════════════════════════════
+   STATS CARDS
+════════════════════════════════ */
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px; margin-bottom: 18px;
+}
+@media (min-width: 680px) {
+  .stats-grid { grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 22px; }
+}
+.stat-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 15px;
+  position: relative; overflow: hidden;
+  animation: fadeUp .4s ease both;
+  backdrop-filter: blur(8px);
+}
+.stat-card::before {
+  content: ''; position: absolute;
+  top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--gold), var(--teal));
+}
+.stat-card .s-ico { font-size: 20px; margin-bottom: 6px; }
+.stat-card .s-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 24px; font-weight: 700; color: var(--gold2);
+}
+.stat-card .s-lbl { color: var(--muted); font-size: 11px; margin-top: 2px; }
+
+/* ════════════════════════════════
+   SECTION HEADER
+════════════════════════════════ */
+.sec-hdr {
+  display: flex; align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 14px; gap: 10px; flex-wrap: wrap;
+}
+.sec-hdr h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px; font-weight: 700; color: var(--white);
+}
+@media (min-width: 600px) { .sec-hdr h2 { font-size: 24px; } }
+.sec-hdr p { color: var(--muted); font-size: 12px; margin-top: 2px; }
+
+/* ════════════════════════════════
+   BACKUP BAR
+════════════════════════════════ */
+.backup-bar {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 12px 14px;
+  margin-bottom: 16px;
+  display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
+}
+.backup-info { flex: 1; min-width: 120px; }
+.backup-title { font-size: 13px; font-weight: 600; color: var(--gold2); }
+.backup-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.backup-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.bk-btn {
+  padding: 8px 13px; border-radius: 8px;
+  font-size: 12px; font-weight: 600;
+  display: flex; align-items: center; gap: 5px;
+  transition: opacity .15s;
+}
+.bk-btn:active { opacity: .75; }
+.bk-export {
+  background: rgba(46,196,182,.15); color: var(--teal);
+  border: 1px solid rgba(46,196,182,.3);
+}
+.bk-import {
+  background: rgba(212,168,67,.15); color: var(--gold2);
+  border: 1px solid rgba(212,168,67,.3);
+}
+
+/* ════════════════════════════════
+   TOOLBAR (search / filters)
+════════════════════════════════ */
+.toolbar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.search-wrap { flex: 1; min-width: 150px; position: relative; }
+.search-wrap input {
+  width: 100%; padding: 11px 12px 11px 36px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 10px; color: var(--white);
+  font-size: 15px; outline: none; -webkit-appearance: none;
+  transition: border-color .2s;
+}
+.search-wrap input:focus { border-color: var(--gold); }
+.search-icon {
+  position: absolute; left: 11px; top: 50%;
+  transform: translateY(-50%); color: var(--muted);
+  font-size: 13px; pointer-events: none;
+}
+.filter-select {
+  padding: 11px 10px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 10px; color: var(--white);
+  font-size: 13px; outline: none; cursor: pointer;
+  -webkit-appearance: none;
+}
+.filter-select option { background: var(--bg2); }
+.btn-gold {
+  padding: 11px 15px;
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  border: none; border-radius: 10px;
+  font-size: 13px; font-weight: 700; color: #0c1a28;
+  display: flex; align-items: center; gap: 6px;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(212,168,67,.3);
+}
+.btn-gold:active { opacity: .85; }
+
+/* ════════════════════════════════
+   BADGE / CHIP helpers
+════════════════════════════════ */
+.badge {
+  display: inline-block; padding: 2px 8px;
+  border-radius: 20px; font-size: 10px; font-weight: 600;
+}
+.badge-green { background: rgba(62,207,142,.15); color: var(--green); }
+.badge-red   { background: rgba(224,92,92,.15); color: var(--red); }
+.badge-gold  { background: rgba(212,168,67,.15); color: var(--gold2); }
+.badge-muted { background: rgba(255,255,255,.07); color: var(--muted); }
+.chip {
+  display: inline-block; padding: 2px 8px;
+  border-radius: 20px; font-size: 11px;
+  background: rgba(255,255,255,.06); color: var(--muted);
+}
+
+/* ════════════════════════════════
+   STUDENT CARDS (mobile)
+════════════════════════════════ */
+.student-cards { display: flex; flex-direction: column; gap: 10px; }
+@media (min-width: 820px) { .student-cards { display: none; } }
+
+.s-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 14px;
+  animation: fadeUp .3s ease both;
+}
+.s-card-top { display: flex; gap: 12px; align-items: flex-start; }
+.s-avatar {
+  width: 50px; height: 50px; border-radius: 50%;
+  border: 2px solid var(--gold); background: var(--bg3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0; overflow: hidden;
+}
+.s-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.s-info { flex: 1; min-width: 0; }
+.s-name { font-weight: 600; font-size: 15px; }
+.s-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+.s-contact { font-size: 12px; color: var(--muted); margin-top: 5px; }
+
+/* attendance row on card */
+.att-row {
+  margin-top: 10px; padding: 10px 12px;
+  background: rgba(0,0,0,.18); border-radius: 10px;
+  border: 1px solid var(--border);
+}
+.att-row-date {
+  font-size: 11px; color: var(--gold2); font-weight: 600; margin-bottom: 8px;
+}
+.att-row-btns { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+.att-p-btn {
+  padding: 8px 14px; border-radius: 8px;
+  border: 2px solid rgba(62,207,142,.25);
+  background: rgba(62,207,142,.1); color: var(--green);
+  font-size: 12px; font-weight: 700; flex: 1; min-width: 90px;
+  transition: all .15s;
+}
+.att-p-btn.marked { background: rgba(62,207,142,.3); border-color: var(--green); }
+.att-a-btn {
+  padding: 8px 14px; border-radius: 8px;
+  border: 2px solid rgba(224,92,92,.2);
+  background: rgba(224,92,92,.08); color: var(--red);
+  font-size: 12px; font-weight: 700; flex: 1; min-width: 90px;
+  transition: all .15s;
+}
+.att-a-btn.marked { background: rgba(224,92,92,.3); border-color: var(--red); }
+.att-p-btn:active, .att-a-btn:active { opacity: .75; }
+.att-reason-text { font-size: 11px; color: var(--red); font-style: italic; margin-top: 6px; }
+.btn-hist {
+  padding: 7px 11px; border-radius: 7px;
+  border: 1px solid var(--border); background: rgba(255,255,255,.05);
+  color: var(--muted); font-size: 11px;
+}
+.btn-hist:active { opacity: .7; }
+
+.s-actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+.act-btn {
+  padding: 7px 12px; border-radius: 7px; border: none;
+  font-size: 11px; font-weight: 600;
+}
+.act-btn:active { opacity: .75; }
+.act-edit { background: rgba(46,196,182,.12); color: var(--teal); }
+.act-cert { background: rgba(212,168,67,.12); color: var(--gold2); }
+.act-del  { background: rgba(224,92,92,.12); color: var(--red); }
+
+/* ════════════════════════════════
+   STUDENT TABLE (desktop)
+════════════════════════════════ */
+.table-wrap {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r); overflow: hidden; display: none;
+}
+@media (min-width: 820px) { .table-wrap { display: block; } }
+table { width: 100%; border-collapse: collapse; }
+thead th {
+  padding: 12px 13px; text-align: left;
+  background: rgba(212,168,67,.07);
+  border-bottom: 1px solid var(--border);
+  font-size: 10px; font-weight: 600;
+  letter-spacing: .08em; text-transform: uppercase;
+  color: var(--gold); white-space: nowrap;
+}
+tbody tr { border-bottom: 1px solid rgba(255,255,255,.05); transition: background .15s; }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: rgba(212,168,67,.04); }
+tbody td { padding: 11px 13px; font-size: 13px; vertical-align: middle; }
+.t-av {
+  width: 36px; height: 36px; border-radius: 50%;
+  border: 2px solid var(--gold); background: var(--bg3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; flex-shrink: 0; overflow: hidden;
+}
+.t-av img { width: 100%; height: 100%; object-fit: cover; }
+.t-student { display: flex; align-items: center; gap: 9px; }
+.t-name { font-weight: 600; font-size: 13px; }
+.t-id { font-size: 11px; color: var(--muted); }
+.t-att-btns { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+.t-p-btn {
+  padding: 5px 10px; border-radius: 6px;
+  border: 2px solid rgba(62,207,142,.25);
+  background: rgba(62,207,142,.08); color: var(--green);
+  font-size: 11px; font-weight: 700;
+}
+.t-p-btn.marked { background: rgba(62,207,142,.28); border-color: var(--green); }
+.t-a-btn {
+  padding: 5px 10px; border-radius: 6px;
+  border: 2px solid rgba(224,92,92,.2);
+  background: rgba(224,92,92,.06); color: var(--red);
+  font-size: 11px; font-weight: 700;
+}
+.t-a-btn.marked { background: rgba(224,92,92,.28); border-color: var(--red); }
+.t-p-btn:active, .t-a-btn:active { opacity: .75; }
+.att-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  display: inline-block; flex-shrink: 0;
+}
+.dot-green  { background: var(--green); }
+.dot-red    { background: var(--red); }
+.dot-muted  { background: var(--muted); }
+.t-reason { font-size: 10px; color: var(--red); font-style: italic; }
+.t-hist-btn {
+  padding: 4px 8px; border-radius: 6px;
+  border: 1px solid var(--border); background: rgba(255,255,255,.05);
+  color: var(--muted); font-size: 10px;
+}
+.t-hist-btn:active { opacity: .7; }
+.row-act-btns { display: flex; gap: 4px; }
+.row-act {
+  padding: 5px 10px; border-radius: 6px; border: none;
+  font-size: 11px; font-weight: 600;
+}
+.row-act:active { opacity: .75; }
+.row-edit { background: rgba(46,196,182,.12); color: var(--teal); }
+.row-cert { background: rgba(212,168,67,.12); color: var(--gold2); }
+.row-del  { background: rgba(224,92,92,.12); color: var(--red); }
+.empty-state { text-align: center; padding: 44px 20px; color: var(--muted); }
+.empty-state .ei { font-size: 38px; margin-bottom: 10px; }
+
+/* ════════════════════════════════
+   FOOTER CREDIT
+════════════════════════════════ */
+.page-footer {
+  text-align: center; padding: 20px 0 4px;
+  font-size: 11px; color: var(--gold); opacity: .55;
+  font-style: italic; position: relative; z-index: 1;
+}
+
+/* ════════════════════════════════
+   ATTENDANCE DEDICATED PAGE
+════════════════════════════════ */
+.att-top-bar {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 14px; flex-wrap: wrap;
+}
+.att-top-bar label { font-size: 11px; font-weight: 600; color: var(--gold); text-transform: uppercase; letter-spacing: .07em; }
+.date-input {
+  padding: 10px 14px; background: var(--card);
+  border: 1px solid var(--border); border-radius: 10px;
+  color: var(--white); font-size: 14px; outline: none;
+  -webkit-appearance: none;
+}
+.date-input:focus { border-color: var(--gold); }
+.att-counter-bar {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 12px 14px;
+  margin-bottom: 14px;
+  display: flex; gap: 14px; flex-wrap: wrap; align-items: center;
+}
+.att-count { display: flex; align-items: center; gap: 7px; }
+.att-count span { font-size: 13px; font-weight: 600; }
+.att-count small { font-size: 11px; color: var(--muted); }
+.mark-all { display: flex; gap: 7px; margin-left: auto; flex-wrap: wrap; }
+.mab {
+  padding: 8px 13px; border-radius: 8px;
+  font-size: 12px; font-weight: 700;
+}
+.mab:active { opacity: .75; }
+.mab-p { background: rgba(62,207,142,.18); color: var(--green); border: 1px solid rgba(62,207,142,.3); }
+.mab-a { background: rgba(224,92,92,.13); color: var(--red); border: 1px solid rgba(224,92,92,.25); }
+.att-list { display: flex; flex-direction: column; gap: 8px; }
+.att-student-row {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 12px 14px;
+  display: flex; align-items: center; gap: 12px;
+  transition: border-color .2s;
+}
+.att-student-row.is-present { border-color: rgba(62,207,142,.4); }
+.att-student-row.is-absent  { border-color: rgba(224,92,92,.4); }
+.att-sav {
+  width: 42px; height: 42px; border-radius: 50%;
+  border: 2px solid var(--gold); background: var(--bg3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; flex-shrink: 0; overflow: hidden;
+}
+.att-sav img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.att-sinfo { flex: 1; min-width: 0; }
+.att-sname { font-weight: 600; font-size: 14px; }
+.att-smeta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.att-abs-reason { font-size: 11px; color: var(--red); font-style: italic; margin-top: 3px; }
+.att-row-btns { display: flex; gap: 6px; flex-shrink: 0; }
+.ap-btn {
+  padding: 8px 14px; border-radius: 8px;
+  font-size: 12px; font-weight: 700;
+  transition: all .15s;
+}
+.ap-btn:active { opacity: .75; }
+.ap-p { border: 2px solid rgba(62,207,142,.25); background: rgba(62,207,142,.1); color: var(--green); }
+.ap-p.on { background: rgba(62,207,142,.3); border-color: var(--green); transform: scale(1.05); }
+.ap-a { border: 2px solid rgba(224,92,92,.2); background: rgba(224,92,92,.07); color: var(--red); }
+.ap-a.on { background: rgba(224,92,92,.3); border-color: var(--red); transform: scale(1.05); }
+
+/* ════════════════════════════════
+   MODALS
+════════════════════════════════ */
+.overlay {
+  position: fixed; inset: 0; z-index: 500;
+  background: rgba(0,0,0,.75);
+  backdrop-filter: blur(5px);
+  display: flex; align-items: flex-end; justify-content: center;
+  animation: fadeIn .2s ease;
+}
+@media (min-width: 640px) {
+  .overlay { align-items: center; padding: 20px; }
+}
+.modal {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 20px 20px 0 0;
+  width: 100%; max-height: 94vh; overflow-y: auto;
+  box-shadow: 0 -20px 60px rgba(0,0,0,.6);
+  animation: slideUp .25s ease;
+}
+@media (min-width: 640px) {
+  .modal { border-radius: 20px; max-width: 640px; max-height: 90vh; }
+}
+.modal-sm { max-width: 420px; }
+.modal-hdr {
+  padding: 18px 18px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; background: var(--bg2); z-index: 1;
+}
+.modal-hdr h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 18px; font-weight: 700; color: var(--gold2);
+}
+.close-btn {
+  width: 32px; height: 32px; border-radius: 50%; border: none;
+  background: rgba(255,255,255,.08); color: var(--white);
+  font-size: 17px; display: flex; align-items: center; justify-content: center;
+}
+.close-btn:active { opacity: .7; }
+.modal-body { padding: 16px; }
+.modal-footer {
+  padding: 13px 18px; border-top: 1px solid var(--border);
+  display: flex; gap: 10px; justify-content: flex-end;
+  position: sticky; bottom: 0; background: var(--bg2);
+}
+.modal-credit {
+  font-size: 10px; color: var(--gold); opacity: .5;
+  text-align: center; padding: 6px 0 2px; font-style: italic;
+}
+.btn-sec {
+  padding: 11px 18px; border-radius: 9px;
+  background: rgba(255,255,255,.06);
+  border: 1px solid var(--border);
+  color: var(--muted); font-size: 14px;
+}
+.btn-pri {
+  padding: 11px 22px; border-radius: 9px;
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  border: none; color: #0c1a28; font-size: 14px; font-weight: 700;
+  box-shadow: 0 4px 14px rgba(212,168,67,.3);
+}
+.btn-danger {
+  padding: 11px 22px; border-radius: 9px;
+  background: linear-gradient(135deg, var(--red), #ff7070);
+  border: none; color: #fff; font-size: 14px; font-weight: 700;
+}
+.btn-sec:active, .btn-pri:active, .btn-danger:active { opacity: .8; }
+
+/* Form fields inside modal */
+.f-row { display: grid; grid-template-columns: 1fr; gap: 10px; }
+@media (min-width: 460px) { .f-row { grid-template-columns: 1fr 1fr; } }
+.f-field { margin-bottom: 10px; }
+.f-field label {
+  display: block; font-size: 11px; font-weight: 600;
+  color: var(--gold); letter-spacing: .07em;
+  text-transform: uppercase; margin-bottom: 5px;
+}
+.f-field input, .f-field select, .f-field textarea {
+  width: 100%; padding: 11px 13px;
+  background: rgba(255,255,255,.05);
+  border: 1px solid var(--border);
+  border-radius: 9px; color: var(--white);
+  font-size: 15px; outline: none; -webkit-appearance: none;
+  transition: border-color .2s;
+}
+.f-field input:focus, .f-field select:focus, .f-field textarea:focus {
+  border-color: var(--gold);
+}
+.f-field textarea { resize: vertical; min-height: 68px; }
+.f-field select option { background: var(--bg2); }
+.photo-area {
+  border: 2px dashed var(--border); border-radius: 12px;
+  padding: 20px; text-align: center; cursor: pointer;
+  position: relative; margin-bottom: 16px;
+  transition: border-color .2s;
+}
+.photo-area:active { border-color: var(--gold); }
+.photo-area input[type="file"] {
+  position: absolute; inset: 0; opacity: 0;
+  cursor: pointer; width: 100%; height: 100%;
+}
+.photo-prev {
+  width: 66px; height: 66px; border-radius: 50%;
+  object-fit: cover; border: 3px solid var(--gold);
+  margin: 0 auto 8px; display: block;
+}
+
+/* Reason picker */
+.reason-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.reason-opt {
+  padding: 10px 12px; border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,.04);
+  color: var(--white); font-size: 13px;
+  text-align: center; transition: all .2s;
+}
+.reason-opt:hover, .reason-opt.sel {
+  background: rgba(224,92,92,.18);
+  border-color: var(--red); color: var(--red);
+}
+.reason-opt:active { opacity: .75; }
+
+/* History modal */
+.hist-summary { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 16px; }
+.hist-card {
+  background: rgba(0,0,0,.2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 14px; text-align: center;
+}
+.hist-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 26px; font-weight: 700;
+}
+.hist-num.g { color: var(--green); }
+.hist-num.r { color: var(--red); }
+.hist-num.y { color: var(--gold2); }
+.hist-lbl { font-size: 11px; color: var(--muted); margin-top: 3px; }
+.hist-bar-wrap { height: 6px; border-radius: 3px; background: rgba(255,255,255,.08); margin: 10px 0 4px; overflow: hidden; }
+.hist-bar-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--green), var(--teal)); transition: width .5s ease; }
+.hist-rate { font-size: 11px; color: var(--muted); margin-bottom: 12px; }
+.hist-list { display: flex; flex-direction: column; gap: 6px; max-height: 300px; overflow-y: auto; }
+.hist-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px; border-radius: 10px;
+  background: rgba(0,0,0,.15); border: 1px solid rgba(255,255,255,.05);
+}
+.hist-date { font-size: 12px; color: var(--muted); flex: 1; }
+.hist-status { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; }
+.hs-p { background: rgba(62,207,142,.15); color: var(--green); }
+.hs-a { background: rgba(224,92,92,.15); color: var(--red); }
+.hist-reason { font-size: 11px; color: var(--muted); font-style: italic; flex: 2; text-align: right; }
+
+/* ════════════════════════════════
+   CERTIFICATE
+════════════════════════════════ */
+.cert-layout { display: grid; grid-template-columns: 1fr; gap: 16px; }
+@media (min-width: 880px) { .cert-layout { grid-template-columns: 310px 1fr; } }
+.cert-panel {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 18px;
+}
+.cert-panel h3 {
+  font-family: 'Playfair Display', serif;
+  color: var(--gold2); font-size: 15px; margin-bottom: 14px;
+}
+.c-field { margin-bottom: 12px; }
+.c-field label {
+  display: block; font-size: 11px; font-weight: 600;
+  color: var(--gold); letter-spacing: .07em;
+  text-transform: uppercase; margin-bottom: 5px;
+}
+.c-field input, .c-field select, .c-field textarea {
+  width: 100%; padding: 10px 12px;
+  background: rgba(255,255,255,.05);
+  border: 1px solid var(--border);
+  border-radius: 8px; color: var(--white);
+  font-size: 14px; outline: none; -webkit-appearance: none;
+  transition: border-color .2s;
+}
+.c-field input:focus, .c-field select:focus, .c-field textarea:focus { border-color: var(--gold); }
+.c-field textarea { resize: vertical; min-height: 62px; }
+.c-field select option { background: var(--bg2); }
+.cert-prev-panel {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 18px; text-align: center;
+}
+.cert-prev-panel h3 {
+  font-family: 'Playfair Display', serif;
+  color: var(--gold2); font-size: 15px; margin-bottom: 12px;
+}
+#cert-canvas { max-width: 100%; border-radius: 8px; border: 1px solid var(--border); }
+.cert-dl-btns { display: flex; gap: 10px; margin-top: 12px; justify-content: center; flex-wrap: wrap; }
+.dl-btn {
+  padding: 10px 18px; border-radius: 9px; border: none;
+  font-size: 13px; font-weight: 700;
+  display: flex; align-items: center; gap: 6px;
+}
+.dl-btn:active { opacity: .8; }
+.dl-pdf { background: linear-gradient(135deg, var(--teal), #2ed0c0); color: #0c1a28; box-shadow: 0 4px 14px rgba(46,196,182,.3); }
+.dl-png { background: linear-gradient(135deg, var(--gold), var(--gold2)); color: #0c1a28; box-shadow: 0 4px 14px rgba(212,168,67,.3); }
+
+/* ════════════════════════════════
+   TOAST
+════════════════════════════════ */
+.toast {
+  position: fixed; z-index: 9999;
+  bottom: max(84px, calc(68px + env(safe-area-inset-bottom)));
+  right: 14px;
+  padding: 11px 16px; border-radius: 12px;
+  font-size: 13px; font-weight: 500;
+  display: flex; align-items: center; gap: 8px;
+  pointer-events: none;
+  box-shadow: 0 8px 32px rgba(0,0,0,.4);
+  max-width: calc(100vw - 28px);
+  animation: slideLeft .3s ease, fadeOut .3s ease 2.5s forwards;
+}
+@media (min-width: 601px) { .toast { bottom: 22px; } }
+.toast-s { background: rgba(62,207,142,.15); border: 1px solid rgba(62,207,142,.4); color: var(--green); }
+.toast-e { background: rgba(224,92,92,.15); border: 1px solid rgba(224,92,92,.4); color: var(--red); }
+
+/* ════════════════════════════════
+   ANIMATIONS
+════════════════════════════════ */
+@keyframes fadeUp   { from { opacity:0; transform:translateY(18px) } to { opacity:1; transform:translateY(0) } }
+@keyframes fadeIn   { from { opacity:0 } to { opacity:1 } }
+@keyframes slideUp  { from { opacity:0; transform:translateY(36px) } to { opacity:1; transform:translateY(0) } }
+@keyframes slideLeft{ from { opacity:0; transform:translateX(34px) } to { opacity:1; transform:translateX(0) } }
+@keyframes fadeOut  { from { opacity:1 } to { opacity:0 } }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════
+     LOGIN
+══════════════════════════════ -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="login-crest">🏛️</div>
+      <h1>Abdul Jobber<br>Ideal Academy</h1>
+      <p>Staff Portal — Secure Access Only</p>
+      <p class="credit">✦ Designed by Yamin ✦</p>
+    </div>
+    <div class="field">
+      <label>Username</label>
+      <input type="text" id="loginUser" placeholder="Enter username" autocomplete="username">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="loginPass" placeholder="Enter password" autocomplete="current-password">
+    </div>
+    <button class="btn-login" onclick="doLogin()">🔒 Sign In to Portal</button>
+    <div class="login-error" id="loginError">❌ Invalid username or password.</div>
+    <p class="login-hint">Default: admin / academy2024</p>
+    <p class="login-footer">Abdul Jobber Ideal Academy · Student Registry<br>✦ Designed by Yamin ✦</p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     APP
+══════════════════════════════ -->
+<div id="appShell">
+  <header>
+    <div class="hdr-brand">
+      <div class="hdr-crest">🏛️</div>
+      <div>
+        <div class="hdr-title">Abdul Jobber Ideal Academy</div>
+        <div class="hdr-sub">Student Registry · Designed by Yamin</div>
+      </div>
+    </div>
+    <nav class="hdr-nav">
+      <button class="nav-btn active" id="nav-registry"    onclick="showPage('registry')">   📋 <span class="nav-lbl">Registry</span></button>
+      <button class="nav-btn"        id="nav-attendance"  onclick="showPage('attendance')">  📅 <span class="nav-lbl">Attendance</span></button>
+      <button class="nav-btn"        id="nav-certificate" onclick="showPage('certificate')"> 🎓 <span class="nav-lbl">Certs</span></button>
+      <button class="btn-logout" onclick="logout()">🚪 <span class="nav-lbl">Logout</span></button>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- ── REGISTRY ── -->
+    <div class="page active" id="page-registry">
+      <div class="stats-grid" id="statsGrid"></div>
+
+      <!-- Backup bar -->
+      <div class="backup-bar">
+        <div class="backup-info">
+          <div class="backup-title">💾 Backup &amp; Restore</div>
+          <div class="backup-sub" id="lastSaveMsg">Export regularly to keep your data safe!</div>
+        </div>
+        <div class="backup-btns">
+          <button class="bk-btn bk-export" onclick="doExport()">⬇️ Export Backup</button>
+          <button class="bk-btn bk-import" onclick="triggerImport()">⬆️ Import Backup</button>
+        </div>
+      </div>
+      <!-- Hidden real file input — NOT using display:none so it stays clickable -->
+      <input type="file" id="importFileInput" accept=".json"
+             style="position:fixed;top:-200px;left:-200px;width:1px;height:1px;opacity:0;"
+             onchange="doImport(event)">
+
+      <div class="sec-hdr">
+        <div><h2>Student Registry</h2><p>All student records, photos &amp; information</p></div>
+        <button class="btn-gold" onclick="openAddStudent()">➕ Add Student</button>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchQ" placeholder="Search name, ID, class…" oninput="renderRegistry()">
+        </div>
+        <select class="filter-select" id="filterClass" onchange="renderRegistry()"><option value="">All Classes</option></select>
+        <select class="filter-select" id="filterStatus" onchange="renderRegistry()">
+          <option value="">All</option><option>Active</option><option>Inactive</option>
+        </select>
+      </div>
+
+      <div class="student-cards" id="studentCards"></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Student</th><th>Class</th><th>Today's Attendance</th>
+            <th>Att. Rate</th><th>Marks</th><th>Status</th><th>Actions</th>
+          </tr></thead>
+          <tbody id="studentTbody"></tbody>
+        </table>
+        <div class="empty-state" id="tableEmpty" style="display:none">
+          <div class="ei">📭</div><p>No students found.</p>
+        </div>
+      </div>
+      <div class="page-footer">✦ Designed by Yamin · Abdul Jobber Ideal Academy ✦</div>
+    </div>
+
+    <!-- ── ATTENDANCE ── -->
+    <div class="page" id="page-attendance">
+      <div class="sec-hdr">
+        <div><h2>📅 Attendance</h2><p>Mark Present or Absent with reason for any date</p></div>
+        <button class="btn-gold" onclick="exportAttCSV()">📊 Export CSV</button>
+      </div>
+
+      <div class="att-top-bar">
+        <label for="attDateInput">Date</label>
+        <input type="date" class="date-input" id="attDateInput" onchange="renderAttPage()">
+      </div>
+
+      <div class="att-counter-bar">
+        <div class="att-count">
+          <span class="att-dot dot-green"></span>
+          <span id="cntP">0</span><small>Present</small>
+        </div>
+        <div class="att-count">
+          <span class="att-dot dot-red"></span>
+          <span id="cntA">0</span><small>Absent</small>
+        </div>
+        <div class="att-count">
+          <span class="att-dot dot-muted"></span>
+          <span id="cntU">0</span><small>Not Marked</small>
+        </div>
+        <div class="mark-all">
+          <button class="mab mab-p" onclick="markAll('P')">✅ All Present</button>
+          <button class="mab mab-a" onclick="markAll('A')">❌ All Absent</button>
+        </div>
+      </div>
+
+      <div class="att-list" id="attList"></div>
+      <div class="page-footer">✦ Designed by Yamin · Abdul Jobber Ideal Academy ✦</div>
+    </div>
+
+    <!-- ── CERTIFICATE ── -->
+    <div class="page" id="page-certificate">
+      <div class="sec-hdr"><div><h2>🎓 Certificate Generator</h2><p>Create &amp; download editable certificates</p></div></div>
+      <div class="cert-layout">
+        <div class="cert-panel">
+          <h3>📝 Certificate Details</h3>
+          <div class="c-field">
+            <label>Quick Fill from Registry</label>
+            <select id="certStudentSel" onchange="fillCertFromStudent()"><option value="">— Select a student —</option></select>
+          </div>
+          <div class="c-field"><label>Student Name</label><input type="text" id="cName" placeholder="Full student name" oninput="drawCert()"></div>
+          <div class="c-field">
+            <label>Award Title</label>
+            <select id="cAward" onchange="drawCert()">
+              <option>Certificate of Excellence</option>
+              <option>Academic Achievement Award</option>
+              <option>Certificate of Merit</option>
+              <option>Outstanding Performance Award</option>
+              <option>Certificate of Distinction</option>
+              <option>Best Student Award</option>
+              <option>Certificate of Appreciation</option>
+            </select>
+          </div>
+          <div class="c-field"><label>Subject / Achievement</label><input type="text" id="cSubject" placeholder="e.g. Mathematics" oninput="drawCert()"></div>
+          <div class="c-field"><label>Class / Grade</label><input type="text" id="cClass" placeholder="e.g. Class 5A" oninput="drawCert()"></div>
+          <div class="c-field"><label>Date</label><input type="date" id="cDate" oninput="drawCert()"></div>
+          <div class="c-field">
+            <label>Description</label>
+            <textarea id="cReason" oninput="drawCert()">In recognition of outstanding academic performance and exceptional dedication to learning.</textarea>
+          </div>
+          <div class="c-field"><label>Authorised By</label><input type="text" id="cTeacher" placeholder="Principal / Teacher name" oninput="drawCert()"></div>
+          <div class="c-field">
+            <label>Colour Theme</label>
+            <select id="cTheme" onchange="drawCert()">
+              <option value="gold">Gold Classic</option>
+              <option value="blue">Royal Blue</option>
+              <option value="green">Emerald Green</option>
+              <option value="purple">Royal Purple</option>
+            </select>
+          </div>
+        </div>
+        <div class="cert-prev-panel">
+          <h3>🖼️ Live Preview</h3>
+          <canvas id="cert-canvas" width="900" height="636"></canvas>
+          <div class="cert-dl-btns">
+            <button class="dl-btn dl-pdf" onclick="dlPDF()">📄 Download PDF</button>
+            <button class="dl-btn dl-png" onclick="dlPNG()">🖼 Download PNG</button>
+          </div>
+          <p style="font-size:11px;color:var(--muted);margin-top:10px;">✦ Designed by Yamin · Abdul Jobber Ideal Academy ✦</p>
+        </div>
+      </div>
+      <div class="page-footer">✦ Designed by Yamin · Abdul Jobber Ideal Academy ✦</div>
+    </div>
+
+  </main>
+
+  <!-- Bottom Nav (mobile) -->
+  <nav class="bnav">
+    <div class="bnav-row">
+      <button class="bb active" id="bnav-registry"    onclick="showPage('registry')">   <span class="bb-icon">📋</span><span class="bb-lbl">Registry</span></button>
+      <button class="bb"        id="bnav-attendance"  onclick="showPage('attendance')">  <span class="bb-icon">📅</span><span class="bb-lbl">Attendance</span></button>
+      <button class="bb"        id="bnav-certificate" onclick="showPage('certificate')"> <span class="bb-icon">🎓</span><span class="bb-lbl">Certs</span></button>
+      <button class="bb" onclick="doExport()" style="color:var(--teal)">                <span class="bb-icon">💾</span><span class="bb-lbl">Backup</span></button>
+      <button class="bb" onclick="logout()" style="color:#ff8080">                      <span class="bb-icon">🚪</span><span class="bb-lbl">Logout</span></button>
+    </div>
+  </nav>
+</div>
+
+<!-- ══════════════════════════════
+     STUDENT MODAL
+══════════════════════════════ -->
+<div class="overlay" id="studentModal" style="display:none" onclick="overlayClose(event,'studentModal')">
+  <div class="modal">
+    <div class="modal-hdr">
+      <h3 id="studentModalTitle">Add Student</h3>
+      <button class="close-btn" onclick="closeModal('studentModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="photo-area">
+        <img class="photo-prev" id="photoPrev" src="" alt="" style="display:none">
+        <div id="photoPlaceholder">
+          <div style="font-size:28px;margin-bottom:6px">📸</div>
+          <div style="font-size:13px;color:var(--muted)">Tap to upload student photo</div>
+        </div>
+        <input type="file" accept="image/*" onchange="handlePhotoUpload(event)">
+      </div>
+      <div class="f-row">
+        <div class="f-field"><label>First Name *</label><input type="text" id="sFirstName" placeholder="First name"></div>
+        <div class="f-field"><label>Last Name *</label><input type="text" id="sLastName" placeholder="Last name"></div>
+      </div>
+      <div class="f-row">
+        <div class="f-field"><label>Student ID *</label><input type="text" id="sStudentId" placeholder="AJA-2024-001"></div>
+        <div class="f-field"><label>Date of Birth</label><input type="date" id="sDOB"></div>
+      </div>
+      <div class="f-row">
+        <div class="f-field"><label>Class / Grade *</label><input type="text" id="sClass" placeholder="e.g. Class 5A"></div>
+        <div class="f-field"><label>Gender</label>
+          <select id="sGender"><option>Male</option><option>Female</option><option>Other</option></select></div>
+      </div>
+      <div class="f-row">
+        <div class="f-field"><label>Parent / Guardian</label><input type="text" id="sParent" placeholder="Parent name"></div>
+        <div class="f-field"><label>Contact Number</label><input type="tel" id="sContact" placeholder="+880 1234 567890"></div>
+      </div>
+      <div class="f-row">
+        <div class="f-field"><label>Email</label><input type="email" id="sEmail" placeholder="parent@email.com"></div>
+        <div class="f-field"><label>Marks (%)</label><input type="number" id="sMarks" min="0" max="100" placeholder="0–100"></div>
+      </div>
+      <div class="f-row">
+        <div class="f-field"><label>Admission Date</label><input type="date" id="sAdmission"></div>
+        <div class="f-field"><label>Status</label>
+          <select id="sStatus"><option>Active</option><option>Inactive</option></select></div>
+      </div>
+      <div class="f-field"><label>Address</label><textarea id="sAddress" placeholder="Full address"></textarea></div>
+      <div class="f-field"><label>Notes / Remarks</label><textarea id="sNotes" placeholder="Additional notes"></textarea></div>
+      <p class="modal-credit">✦ Designed by Yamin · Abdul Jobber Ideal Academy ✦</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sec" onclick="closeModal('studentModal')">Cancel</button>
+      <button class="btn-pri" onclick="saveStudent()">💾 Save Student</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     ABSENCE REASON MODAL
+══════════════════════════════ -->
+<div class="overlay" id="reasonModal" style="display:none" onclick="overlayClose(event,'reasonModal')">
+  <div class="modal modal-sm">
+    <div class="modal-hdr">
+      <h3>❌ Reason for Absence</h3>
+      <button class="close-btn" onclick="cancelAbsence()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px;" id="reasonLabel">Select the reason:</p>
+      <div class="reason-grid">
+        <button class="reason-opt" onclick="pickReason(this,'🤒 Sick / Unwell')">🤒 Sick / Unwell</button>
+        <button class="reason-opt" onclick="pickReason(this,'🏠 Family Emergency')">🏠 Family Emergency</button>
+        <button class="reason-opt" onclick="pickReason(this,'🏥 Medical Appointment')">🏥 Medical Appt.</button>
+        <button class="reason-opt" onclick="pickReason(this,'🕌 Religious Holiday')">🕌 Religious Holiday</button>
+        <button class="reason-opt" onclick="pickReason(this,'✈️ Travel')">✈️ Travel</button>
+        <button class="reason-opt" onclick="pickReason(this,'🌧️ Weather / Flood')">🌧️ Weather / Flood</button>
+        <button class="reason-opt" onclick="pickReason(this,'⚠️ No Permission')">⚠️ No Permission</button>
+        <button class="reason-opt" onclick="pickReason(this,'📝 Other')">📝 Other</button>
+      </div>
+      <div class="f-field">
+        <label>Custom Reason (optional)</label>
+        <input type="text" id="customReasonInput" placeholder="Type a custom reason…">
+      </div>
+      <p class="modal-credit">✦ Designed by Yamin · Abdul Jobber Ideal Academy ✦</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sec" onclick="cancelAbsence()">Cancel</button>
+      <button class="btn-danger" onclick="confirmAbsence()">❌ Confirm Absent</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     HISTORY MODAL
+══════════════════════════════ -->
+<div class="overlay" id="histModal" style="display:none" onclick="overlayClose(event,'histModal')">
+  <div class="modal modal-sm">
+    <div class="modal-hdr">
+      <h3 id="histModalTitle">📊 Attendance History</h3>
+      <button class="close-btn" onclick="closeModal('histModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="hist-summary" id="histSummary"></div>
+      <div class="hist-bar-wrap"><div class="hist-bar-fill" id="histBarFill" style="width:0%"></div></div>
+      <p class="hist-rate" id="histRateText"></p>
+      <div class="hist-list" id="histList"></div>
+      <p class="modal-credit" style="margin-top:12px;">✦ Designed by Yamin · Abdul Jobber Ideal Academy ✦</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sec" onclick="closeModal('histModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     JAVASCRIPT
+══════════════════════════════ -->
+<script>
+'use strict';
+
+/* ─── CREDENTIALS ─── */
+const CREDS = { admin: 'academy2024', teacher: 'staff2024' };
+
+/* ─── STATE ─── */
+let students   = [];   // array of student objects
+let attendance = {};   // { "YYYY-MM-DD": { studentId: { status:"P"|"A", reason:"" } } }
+let editingId  = null; // student id being edited, or null for new
+let photoData  = null; // base64 photo for current modal
+let pendingAbs = null; // { studentId, date } waiting for reason modal
+
+/* ─── HELPERS ─── */
+const $ = id => document.getElementById(id);
+const gv = id => $(id).value;
+const today = () => new Date().toISOString().split('T')[0];
+function fmt(dateStr) {
+  return new Date(dateStr).toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short', year:'numeric' });
+}
+
+/* ─── AUTH ─── */
+function doLogin() {
+  const u = $('loginUser').value.trim();
+  const p = $('loginPass').value;
+  if (CREDS[u] && CREDS[u] === p) {
+    $('loginScreen').style.display = 'none';
+    const app = $('appShell');
+    app.style.display = 'block';
+    initApp();
+  } else {
+    $('loginError').style.display = 'block';
+    $('loginPass').value = '';
+  }
+}
+function logout() {
+  $('appShell').style.display = 'none';
+  $('loginScreen').style.display = '';
+  $('loginUser').value = '';
+  $('loginPass').value = '';
+  $('loginError').style.display = 'none';
+}
+$('loginUser').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+$('loginPass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+/* ─── STORAGE ─── */
+function loadData() {
+  try { students   = JSON.parse(localStorage.getItem('aja_students')   || '[]'); } catch { students = []; }
+  try { attendance = JSON.parse(localStorage.getItem('aja_attendance') || '{}'); } catch { attendance = {}; }
+}
+function saveData() {
+  localStorage.setItem('aja_students',   JSON.stringify(students));
+  localStorage.setItem('aja_attendance', JSON.stringify(attendance));
+  const n = new Date();
+  $('lastSaveMsg').textContent =
+    '✅ Auto-saved ' + n.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' }) +
+    ' — Export JSON backup to save permanently!';
+}
+
+/* ─── SEED ─── */
+function seedData() {
+  students = [
+    { id:'AJA-2024-001', firstName:'Fatima',  lastName:'Al-Hassan',  dob:'2012-03-15', cls:'Class 5A', gender:'Female', parent:'Mr. Hassan Ali',        contact:'+880 1712 345678', email:'hassan@email.com', marks:'95', admission:'2022-01-10', status:'Active',   address:'Dhaka',     notes:'Top performer', photo:null },
+    { id:'AJA-2024-002', firstName:'Ibrahim', lastName:'Chowdhury',  dob:'2011-07-22', cls:'Class 6B', gender:'Male',   parent:'Mrs. Rahela Chowdhury', contact:'+880 1812 567890', email:'',                marks:'87', admission:'2021-01-15', status:'Active',   address:'Chittagong', notes:'',              photo:null },
+    { id:'AJA-2024-003', firstName:'Zara',    lastName:'Begum',       dob:'2013-11-01', cls:'Class 4A', gender:'Female', parent:'Mr. Abdul Karim',       contact:'+880 1912 123456', email:'',                marks:'78', admission:'2023-01-08', status:'Active',   address:'Sylhet',     notes:'',              photo:null },
+  ];
+  saveData();
+}
+
+/* ─── INIT ─── */
+function initApp() {
+  loadData();
+  if (!students.length) seedData();
+  $('attDateInput').value = today();
+  $('cDate').value = today();
+  renderAll();
+  setTimeout(drawCert, 200);
+}
+function renderAll() {
+  renderStats();
+  renderRegistry();
+  updateClassFilter();
+  updateCertSelect();
+  renderAttPage();
+}
+
+/* ─── EXPORT BACKUP ─── */
+function doExport() {
+  const payload = {
+    version: '5.0',
+    school: 'Abdul Jobber Ideal Academy',
+    designedBy: 'Yamin',
+    exportDate: new Date().toISOString(),
+    count: students.length,
+    students,
+    attendance
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = 'AJA_Backup_' + today() + '.json';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 300);
+  showToast('✅ Backup exported (' + students.length + ' students)', 's');
+}
+
+/* ─── IMPORT BACKUP ─── */
+function triggerImport() {
+  // Reset the input value first so the same file can be re-selected
+  const inp = $('importFileInput');
+  inp.value = '';
+  inp.click();
+}
+
+function doImport(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) {
+    showToast('❌ No file selected', 'e');
+    return;
+  }
+  const reader = new FileReader();
+  reader.onerror = function() {
+    showToast('❌ Could not read the file', 'e');
+    event.target.value = '';
+  };
+  reader.onload = function(e) {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      // Accept both plain array and wrapped object
+      let arr = null;
+      if (Array.isArray(parsed)) {
+        arr = parsed;
+      } else if (parsed && Array.isArray(parsed.students)) {
+        arr = parsed.students;
+      }
+      if (!arr) throw new Error('Cannot find student array in file');
+      const msg = 'Import ' + arr.length + ' student(s)?\n\n' +
+                  'This will REPLACE all current data.\n' +
+                  'Make sure you have already exported your current backup!';
+      if (!window.confirm(msg)) { event.target.value = ''; return; }
+      students   = arr;
+      attendance = (parsed && parsed.attendance && typeof parsed.attendance === 'object')
+                   ? parsed.attendance : {};
+      saveData();
+      renderAll();
+      showToast('✅ Imported ' + arr.length + ' students successfully!', 's');
+    } catch (err) {
+      showToast('❌ Invalid backup file — please use an AJA export JSON', 'e');
+    }
+    event.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+/* ─── STATS ─── */
+function attRate(studentId) {
+  let p = 0, tot = 0;
+  Object.values(attendance).forEach(day => {
+    const r = day[studentId];
+    if (r) { tot++; if (r.status === 'P') p++; }
+  });
+  return tot ? Math.round((p / tot) * 100) : null;
+}
+
+function renderStats() {
+  const tot = students.length;
+  const act = students.filter(s => s.status === 'Active').length;
+  const avg = tot ? Math.round(students.reduce((a, s) => a + (parseFloat(s.marks) || 0), 0) / tot) : 0;
+  const todayRec = attendance[today()] || {};
+  const todayP   = Object.values(todayRec).filter(r => r.status === 'P').length;
+  $('statsGrid').innerHTML =
+    sc('👥', tot,      'Total Students') +
+    sc('✅', act,      'Active') +
+    sc('📊', avg + '%','Avg Marks') +
+    sc('📅', todayP,   'Present Today');
+}
+function sc(ico, num, lbl) {
+  return '<div class="stat-card"><div class="s-ico">' + ico + '</div>' +
+         '<div class="s-num">' + num + '</div><div class="s-lbl">' + lbl + '</div></div>';
+}
+
+function updateClassFilter() {
+  const sel = $('filterClass');
+  const cls = [...new Set(students.map(s => s.cls).filter(Boolean))].sort();
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">All Classes</option>' +
+    cls.map(c => '<option' + (c === cur ? ' selected' : '') + '>' + c + '</option>').join('');
+}
+
+/* ─── REGISTRY ─── */
+function renderRegistry() {
+  const q  = $('searchQ').value.toLowerCase();
+  const fc = $('filterClass').value;
+  const fs = $('filterStatus').value;
+  const list = students.filter(s => {
+    const nm = (s.firstName + ' ' + s.lastName).toLowerCase();
+    return (!q || nm.includes(q) || s.id.toLowerCase().includes(q) || (s.cls||'').toLowerCase().includes(q))
+        && (!fc || s.cls === fc)
+        && (!fs || s.status === fs);
+  });
+
+  const todayDate = today();
+  const todayRec  = attendance[todayDate] || {};
+
+  /* MOBILE CARDS */
+  const cardsEl = $('studentCards');
+  if (!list.length) {
+    cardsEl.innerHTML = '<div class="empty-state"><div class="ei">📭</div><p>No students found.</p></div>';
+  } else {
+    cardsEl.innerHTML = list.map(s => {
+      const rec  = todayRec[s.id];
+      const age  = s.dob ? Math.floor((Date.now() - new Date(s.dob)) / 3.156e10) + 'y' : '—';
+      const av   = avHTML(s, 50);
+      const rate = attRate(s.id);
+      const isP  = rec && rec.status === 'P';
+      const isA  = rec && rec.status === 'A';
+      const pCls = 'att-p-btn' + (isP ? ' marked' : '');
+      const aCls = 'att-a-btn' + (isA ? ' marked' : '');
+      const todayFmt = new Date().toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short' });
+      return '<div class="s-card">' +
+        '<div class="s-card-top">' +
+          '<div class="s-avatar">' + av + '</div>' +
+          '<div class="s-info">' +
+            '<div class="s-name">' + s.firstName + ' ' + s.lastName + '</div>' +
+            '<div class="s-chips">' +
+              '<span class="chip">' + s.id + '</span>' +
+              '<span class="badge badge-gold">' + (s.cls||'—') + '</span>' +
+              '<span class="chip">' + age + '</span>' +
+              (rate !== null ? '<span class="chip">📅 ' + rate + '%</span>' : '') +
+              (s.marks ? '<span class="chip">📊 ' + s.marks + '%</span>' : '') +
+              '<span class="badge ' + (s.status==='Active'?'badge-green':'badge-red') + '">' + (s.status||'Active') + '</span>' +
+            '</div>' +
+            (s.contact ? '<div class="s-contact">📞 ' + s.contact + '</div>' : '') +
+          '</div>' +
+        '</div>' +
+        '<div class="att-row">' +
+          '<div class="att-row-date">📅 Today — ' + todayFmt + '</div>' +
+          '<div class="att-row-btns">' +
+            '<button class="' + pCls + '" onclick="quickMark(\'' + s.id + '\',\'P\',\'' + todayDate + '\')">✅ Present</button>' +
+            '<button class="' + aCls + '" onclick="quickMark(\'' + s.id + '\',\'A\',\'' + todayDate + '\')">❌ Absent</button>' +
+            '<button class="btn-hist" onclick="showHistory(\'' + s.id + '\')">📊 History</button>' +
+          '</div>' +
+          (isA && rec.reason ? '<div class="att-reason-text">📌 ' + rec.reason + '</div>' : '') +
+        '</div>' +
+        '<div class="s-actions">' +
+          '<button class="act-btn act-edit" onclick="openEditStudent(\'' + s.id + '\')">✏️ Edit</button>' +
+          '<button class="act-btn act-cert" onclick="goCert(\'' + s.id + '\')">🎓 Cert</button>' +
+          '<button class="act-btn act-del"  onclick="deleteStudent(\'' + s.id + '\')">🗑 Delete</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  /* DESKTOP TABLE */
+  const tbody    = $('studentTbody');
+  const emptyEl  = $('tableEmpty');
+  if (!list.length) {
+    tbody.innerHTML = '';
+    emptyEl.style.display = '';
+    return;
+  }
+  emptyEl.style.display = 'none';
+  tbody.innerHTML = list.map(s => {
+    const rec  = todayRec[s.id];
+    const av   = avHTML(s, 36);
+    const rate = attRate(s.id);
+    const isP  = rec && rec.status === 'P';
+    const isA  = rec && rec.status === 'A';
+    const dot  = rec ? (isP ? 'dot-green' : 'dot-red') : 'dot-muted';
+    const pCls = 't-p-btn' + (isP ? ' marked' : '');
+    const aCls = 't-a-btn' + (isA ? ' marked' : '');
+    return '<tr>' +
+      '<td><div class="t-student"><div class="t-av">' + av + '</div>' +
+        '<div><div class="t-name">' + s.firstName + ' ' + s.lastName + '</div>' +
+             '<div class="t-id">' + s.id + '</div></div></div></td>' +
+      '<td><span class="badge badge-gold">' + (s.cls||'—') + '</span></td>' +
+      '<td><div class="t-att-btns">' +
+        '<button class="' + pCls + '" onclick="quickMark(\'' + s.id + '\',\'P\',\'' + todayDate + '\')">✅ P</button>' +
+        '<button class="' + aCls + '" onclick="quickMark(\'' + s.id + '\',\'A\',\'' + todayDate + '\')">❌ A</button>' +
+        '<span class="att-dot ' + dot + '"></span>' +
+        (isA && rec.reason ? '<span class="t-reason">' + rec.reason + '</span>' : '') +
+        '<button class="t-hist-btn" onclick="showHistory(\'' + s.id + '\')">📊</button>' +
+      '</div></td>' +
+      '<td>' + (rate !== null ? rate + '%' : '—') + '</td>' +
+      '<td>' + (s.marks ? s.marks + '%' : '—') + '</td>' +
+      '<td><span class="badge ' + (s.status==='Active'?'badge-green':'badge-red') + '">' + (s.status||'Active') + '</span></td>' +
+      '<td><div class="row-act-btns">' +
+        '<button class="row-act row-edit" onclick="openEditStudent(\'' + s.id + '\')">✏️ Edit</button>' +
+        '<button class="row-act row-cert" onclick="goCert(\'' + s.id + '\')">🎓</button>' +
+        '<button class="row-act row-del"  onclick="deleteStudent(\'' + s.id + '\')">🗑</button>' +
+      '</div></td>' +
+    '</tr>';
+  }).join('');
+}
+
+function avHTML(s, size) {
+  if (s.photo) {
+    return '<img src="' + s.photo + '" alt="" style="width:' + size + 'px;height:' + size + 'px;object-fit:cover;border-radius:50%">';
+  }
+  return '<span style="font-size:' + Math.round(size * 0.36) + 'px">' +
+    (s.firstName||'?')[0] + (s.lastName||'')[0] + '</span>';
+}
+
+/* ─── QUICK MARK (registry page) ─── */
+function quickMark(studentId, status, date) {
+  if (status === 'A') {
+    openReasonModal(studentId, date);
+  } else {
+    if (!attendance[date]) attendance[date] = {};
+    attendance[date][studentId] = { status: 'P', reason: '' };
+    saveData();
+    renderRegistry();
+    renderAttPage();
+    renderStats();
+    showToast('✅ Marked Present', 's');
+  }
+}
+
+/* ─── REASON MODAL ─── */
+let _pickedReason = '';
+
+function openReasonModal(studentId, date) {
+  pendingAbs = { studentId, date };
+  _pickedReason = '';
+  $('customReasonInput').value = '';
+  document.querySelectorAll('.reason-opt').forEach(b => b.classList.remove('sel'));
+  const s = students.find(x => x.id === studentId);
+  $('reasonLabel').textContent = 'Student: ' + (s ? s.firstName + ' ' + s.lastName : studentId) + ' — select reason:';
+  openModal('reasonModal');
+}
+function pickReason(btn, reason) {
+  document.querySelectorAll('.reason-opt').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+  _pickedReason = reason;
+  $('customReasonInput').value = reason;
+}
+function confirmAbsence() {
+  if (!pendingAbs) return;
+  const reason = $('customReasonInput').value.trim() || _pickedReason || 'No reason given';
+  const { studentId, date } = pendingAbs;
+  if (!attendance[date]) attendance[date] = {};
+  attendance[date][studentId] = { status: 'A', reason };
+  saveData();
+  closeModal('reasonModal');
+  renderRegistry();
+  renderAttPage();
+  renderStats();
+  showToast('❌ Marked Absent — ' + reason, 'e');
+  pendingAbs = null;
+  _pickedReason = '';
+}
+function cancelAbsence() {
+  pendingAbs = null;
+  closeModal('reasonModal');
+}
+
+/* ─── ATTENDANCE PAGE ─── */
+function renderAttPage() {
+  const date    = $('attDateInput').value || today();
+  const dayRec  = attendance[date] || {};
+  const active  = students.filter(s => s.status === 'Active');
+  let pCount = 0, aCount = 0, uCount = 0;
+  active.forEach(s => {
+    const r = dayRec[s.id];
+    if (!r) uCount++; else if (r.status === 'P') pCount++; else aCount++;
+  });
+  $('cntP').textContent = pCount;
+  $('cntA').textContent = aCount;
+  $('cntU').textContent = uCount;
+
+  const el = $('attList');
+  if (!active.length) {
+    el.innerHTML = '<div class="empty-state"><div class="ei">👥</div><p>No active students. Add some in Registry first.</p></div>';
+    return;
+  }
+  el.innerHTML = active.map(s => {
+    const rec = dayRec[s.id];
+    const isP = rec && rec.status === 'P';
+    const isA = rec && rec.status === 'A';
+    const av  = avHTML(s, 42);
+    const rate = attRate(s.id);
+    return '<div class="att-student-row' + (isP?' is-present':isA?' is-absent':'') + '">' +
+      '<div class="att-sav">' + av + '</div>' +
+      '<div class="att-sinfo">' +
+        '<div class="att-sname">' + s.firstName + ' ' + s.lastName + '</div>' +
+        '<div class="att-smeta">' + (s.cls||'') + ' · ' + s.id + (rate!==null?' · '+rate+'% rate':'') + '</div>' +
+        (isA && rec.reason ? '<div class="att-abs-reason">📌 ' + rec.reason + '</div>' : '') +
+      '</div>' +
+      '<div class="att-row-btns">' +
+        '<button class="ap-btn ap-p' + (isP?' on':'') + '" onclick="attPageMark(\'' + s.id + '\',\'P\',\'' + date + '\')">✅ Present</button>' +
+        '<button class="ap-btn ap-a' + (isA?' on':'') + '" onclick="attPageMark(\'' + s.id + '\',\'A\',\'' + date + '\')">❌ Absent</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function attPageMark(studentId, status, date) {
+  if (status === 'A') {
+    openReasonModal(studentId, date);
+  } else {
+    if (!attendance[date]) attendance[date] = {};
+    attendance[date][studentId] = { status: 'P', reason: '' };
+    saveData();
+    renderAttPage();
+    renderRegistry();
+    renderStats();
+    showToast('✅ Marked Present', 's');
+  }
+}
+
+function markAll(status) {
+  const date   = $('attDateInput').value || today();
+  const active = students.filter(s => s.status === 'Active');
+  if (status === 'A') {
+    const reason = window.prompt('Reason for marking ALL absent (e.g. School Holiday):') || 'School Closure';
+    if (!attendance[date]) attendance[date] = {};
+    active.forEach(s => { attendance[date][s.id] = { status: 'A', reason }; });
+    saveData(); renderAttPage(); renderRegistry(); renderStats();
+    showToast('❌ All marked Absent — ' + reason, 'e');
+  } else {
+    if (!attendance[date]) attendance[date] = {};
+    active.forEach(s => { attendance[date][s.id] = { status: 'P', reason: '' }; });
+    saveData(); renderAttPage(); renderRegistry(); renderStats();
+    showToast('✅ All marked Present', 's');
+  }
+}
+
+function exportAttCSV() {
+  const date = $('attDateInput').value || today();
+  const rows = [['Student ID','Name','Class','Status','Reason']];
+  students.forEach(s => {
+    const r = (attendance[date] || {})[s.id];
+    rows.push([s.id, s.firstName + ' ' + s.lastName, s.cls||'',
+      r ? (r.status==='P'?'Present':'Absent') : 'Not Marked',
+      r ? (r.reason||'') : '']);
+  });
+  const csv  = rows.map(r => r.map(v => '"' + String(v).replace(/"/g,'""') + '"').join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const a    = document.createElement('a');
+  a.href     = URL.createObjectURL(blob);
+  a.download = 'AJA_Attendance_' + date + '.csv';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => document.body.removeChild(a), 300);
+  showToast('✅ Attendance CSV exported!', 's');
+}
+
+/* ─── HISTORY ─── */
+function showHistory(studentId) {
+  const s = students.find(x => x.id === studentId);
+  if (!s) return;
+  $('histModalTitle').textContent = '📊 ' + s.firstName + ' ' + s.lastName;
+  const records = [];
+  Object.entries(attendance).forEach(([date, dayRec]) => {
+    const r = dayRec[studentId];
+    if (r) records.push({ date, status: r.status, reason: r.reason || '' });
+  });
+  records.sort((a, b) => b.date.localeCompare(a.date));
+  const pDays = records.filter(r => r.status === 'P').length;
+  const aDays = records.filter(r => r.status === 'A').length;
+  const total = records.length;
+  const rate  = total ? Math.round((pDays / total) * 100) : 0;
+  $('histSummary').innerHTML =
+    '<div class="hist-card"><div class="hist-num g">' + pDays + '</div><div class="hist-lbl">Days Present</div></div>' +
+    '<div class="hist-card"><div class="hist-num r">' + aDays + '</div><div class="hist-lbl">Days Absent</div></div>' +
+    '<div class="hist-card"><div class="hist-num y">' + rate + '%</div><div class="hist-lbl">Attendance Rate</div></div>';
+  $('histBarFill').style.width = rate + '%';
+  $('histRateText').textContent = pDays + ' present out of ' + total + ' recorded days';
+  $('histList').innerHTML = records.length
+    ? records.map(r =>
+        '<div class="hist-item">' +
+          '<span class="att-dot ' + (r.status==='P'?'dot-green':'dot-red') + '"></span>' +
+          '<div class="hist-date">' + fmt(r.date) + '</div>' +
+          '<span class="hist-status ' + (r.status==='P'?'hs-p':'hs-a') + '">' + (r.status==='P'?'✅ Present':'❌ Absent') + '</span>' +
+          '<div class="hist-reason">' + (r.status==='A' && r.reason ? r.reason : '—') + '</div>' +
+        '</div>').join('')
+    : '<div style="text-align:center;color:var(--muted);padding:20px">No records yet.</div>';
+  openModal('histModal');
+}
+
+/* ─── STUDENT MODAL ─── */
+function openAddStudent() {
+  editingId = null; photoData = null;
+  clearStudentForm();
+  $('studentModalTitle').textContent = 'Add New Student';
+  $('sStudentId').value = 'AJA-' + new Date().getFullYear() + '-' + String(students.length + 1).padStart(3, '0');
+  openModal('studentModal');
+}
+function openEditStudent(id) {
+  const s = students.find(x => x.id === id); if (!s) return;
+  editingId = id; photoData = s.photo || null;
+  $('studentModalTitle').textContent = 'Edit Student';
+  $('sFirstName').value  = s.firstName  || '';
+  $('sLastName').value   = s.lastName   || '';
+  $('sStudentId').value  = s.id         || '';
+  $('sDOB').value        = s.dob        || '';
+  $('sClass').value      = s.cls        || '';
+  $('sGender').value     = s.gender     || 'Male';
+  $('sParent').value     = s.parent     || '';
+  $('sContact').value    = s.contact    || '';
+  $('sEmail').value      = s.email      || '';
+  $('sMarks').value      = s.marks      || '';
+  $('sAdmission').value  = s.admission  || '';
+  $('sStatus').value     = s.status     || 'Active';
+  $('sAddress').value    = s.address    || '';
+  $('sNotes').value      = s.notes      || '';
+  if (s.photo) {
+    $('photoPrev').src = s.photo;
+    $('photoPrev').style.display = 'block';
+    $('photoPlaceholder').style.display = 'none';
+  } else {
+    $('photoPrev').style.display = 'none';
+    $('photoPlaceholder').style.display = '';
+  }
+  openModal('studentModal');
+}
+function clearStudentForm() {
+  ['sFirstName','sLastName','sStudentId','sDOB','sClass','sParent','sContact','sEmail','sMarks','sAdmission','sAddress','sNotes']
+    .forEach(id => $(id).value = '');
+  $('sGender').value = 'Male';
+  $('sStatus').value = 'Active';
+  $('photoPrev').style.display = 'none';
+  $('photoPlaceholder').style.display = '';
+}
+function handlePhotoUpload(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const img = new Image(), rd = new FileReader();
+  rd.onload = ev => {
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      const mx = 300; let w = img.width, h = img.height;
+      if (w > h) { if (w > mx) { h = h * mx / w; w = mx; } }
+      else       { if (h > mx) { w = w * mx / h; h = mx; } }
+      c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      photoData = c.toDataURL('image/jpeg', 0.75);
+      $('photoPrev').src = photoData;
+      $('photoPrev').style.display = 'block';
+      $('photoPlaceholder').style.display = 'none';
+    };
+    img.src = ev.target.result;
+  };
+  rd.readAsDataURL(file);
+}
+function saveStudent() {
+  const fn  = $('sFirstName').value.trim();
+  const ln  = $('sLastName').value.trim();
+  const sid = $('sStudentId').value.trim();
+  if (!fn || !ln || !sid) { showToast('Please fill in: First Name, Last Name and Student ID', 'e'); return; }
+  const d = {
+    id: sid, firstName: fn, lastName: ln,
+    dob:       $('sDOB').value,
+    cls:       $('sClass').value,
+    gender:    $('sGender').value,
+    parent:    $('sParent').value,
+    contact:   $('sContact').value,
+    email:     $('sEmail').value,
+    marks:     $('sMarks').value,
+    admission: $('sAdmission').value,
+    status:    $('sStatus').value,
+    address:   $('sAddress').value,
+    notes:     $('sNotes').value,
+    photo:     photoData
+  };
+  if (editingId) {
+    const i = students.findIndex(s => s.id === editingId);
+    if (i > -1) students[i] = d;
+    showToast('✅ Student updated!', 's');
+  } else {
+    if (students.find(s => s.id === sid)) { showToast('Student ID already exists!', 'e'); return; }
+    students.push(d);
+    showToast('✅ Student added!', 's');
+  }
+  saveData();
+  closeModal('studentModal');
+  renderAll();
+}
+function deleteStudent(id) {
+  if (!window.confirm('Delete this student? This cannot be undone.')) return;
+  students = students.filter(s => s.id !== id);
+  saveData(); renderAll();
+  showToast('🗑️ Student deleted', 's');
+}
+
+/* ─── NAVIGATION ─── */
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  ['nav-', 'bnav-'].forEach(pre => {
+    document.querySelectorAll('[id^="' + pre + '"]').forEach(b => b.classList.remove('active'));
+    const el = $(pre + name); if (el) el.classList.add('active');
+  });
+  $('page-' + name).classList.add('active');
+  if (name === 'certificate') setTimeout(drawCert, 160);
+  if (name === 'attendance')  renderAttPage();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ─── MODAL HELPERS ─── */
+function openModal(id) {
+  $(id).style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+}
+function closeModal(id) {
+  $(id).style.display = 'none';
+  document.body.style.overflow = '';
+}
+function overlayClose(e, id) {
+  if (e.target === $(id)) closeModal(id);
+}
+
+/* ─── CERTIFICATE ─── */
+const THEMES = {
+  gold:   { bg:'#fffdf0', b1:'#c8a400', b2:'#e8c83e', acc:'#7a5a00', tx:'#2c1a00', sub:'#5a3e00' },
+  blue:   { bg:'#f0f4ff', b1:'#1a3a8c', b2:'#3a6adc', acc:'#0d2060', tx:'#081040', sub:'#1a3060' },
+  green:  { bg:'#f0fff6', b1:'#0e6640', b2:'#27ae72', acc:'#064428', tx:'#021c0c', sub:'#0a3a1e' },
+  purple: { bg:'#f8f0ff', b1:'#5a1a8c', b2:'#a040dc', acc:'#38106a', tx:'#1a0440', sub:'#2c0a54' }
+};
+
+function drawCert() {
+  const cv  = $('cert-canvas');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  const t = THEMES[gv('cTheme')] || THEMES.gold;
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = t.bg; ctx.fillRect(0, 0, W, H);
+
+  // Borders
+  ctx.strokeStyle = t.b1; ctx.lineWidth = 14; ctx.strokeRect(10, 10, W-20, H-20);
+  ctx.strokeStyle = t.b2; ctx.lineWidth = 3;  ctx.strokeRect(24, 24, W-48, H-48);
+  ctx.strokeStyle = t.b1; ctx.lineWidth = 1;  ctx.strokeRect(30, 30, W-60, H-60);
+
+  // Corner ornaments
+  [[46,46,0,0],[W-46,46,1,0],[46,H-46,0,1],[W-46,H-46,1,1]].forEach(([x,y,fx,fy]) => certOrn(ctx,x,y,t.b1,t.b2,fx,fy));
+
+  // School name
+  ctx.font = 'bold 16px serif'; ctx.fillStyle = t.acc; ctx.textAlign = 'center';
+  ctx.fillText('ABDUL JOBBER IDEAL ACADEMY', W/2, 84);
+
+  // Divider
+  const grd = ctx.createLinearGradient(80, 100, W-80, 100);
+  grd.addColorStop(0, 'transparent'); grd.addColorStop(0.5, t.b1); grd.addColorStop(1, 'transparent');
+  ctx.strokeStyle = grd; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(80, 100); ctx.lineTo(W-80, 100); ctx.stroke();
+
+  // Medal
+  ctx.font = '50px serif'; ctx.fillStyle = t.tx; ctx.fillText('🏅', W/2, 166);
+
+  // Award title
+  ctx.font = 'bold 38px "Times New Roman",serif'; ctx.fillStyle = t.b1;
+  ctx.fillText(gv('cAward') || 'Certificate of Excellence', W/2, 226);
+
+  // Subtitle
+  ctx.font = 'italic 15px "Times New Roman",serif'; ctx.fillStyle = t.sub;
+  ctx.fillText('This is proudly presented to', W/2, 264);
+
+  // Student name
+  const nm = gv('cName') || 'Student Name';
+  ctx.font = 'bold 36px "Times New Roman",serif'; ctx.fillStyle = t.tx;
+  ctx.fillText(nm, W/2, 314);
+  const nw = ctx.measureText(nm).width;
+  ctx.strokeStyle = t.b1; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(W/2-nw/2, 322); ctx.lineTo(W/2+nw/2, 322); ctx.stroke();
+
+  // Class
+  const cls = gv('cClass');
+  if (cls) {
+    ctx.font = 'italic 14px "Times New Roman",serif'; ctx.fillStyle = t.sub;
+    ctx.fillText('(' + cls + ')', W/2, 348);
+  }
+
+  // Reason / description
+  const rsn = gv('cReason') || 'In recognition of outstanding academic performance.';
+  ctx.font = '14px "Times New Roman",serif'; ctx.fillStyle = t.sub;
+  const lns = certWrap(ctx, rsn, W - 200);
+  lns.forEach((l, i) => ctx.fillText(l, W/2, 374 + i*20));
+
+  // Subject
+  const sbj = gv('cSubject');
+  if (sbj) {
+    ctx.font = 'bold italic 15px "Times New Roman",serif'; ctx.fillStyle = t.b1;
+    ctx.fillText('Subject: ' + sbj, W/2, 374 + lns.length*20 + 12);
+  }
+
+  // Bottom section
+  const bY = H - 96;
+  const dateVal = gv('cDate');
+  const ds = dateVal
+    ? new Date(dateVal).toLocaleDateString('en-GB', {day:'numeric',month:'long',year:'numeric'})
+    : new Date().toLocaleDateString('en-GB', {day:'numeric',month:'long',year:'numeric'});
+  const tch = gv('cTeacher') || 'Principal';
+
+  // Seal
+  ctx.strokeStyle = t.b1; ctx.lineWidth = 1.5; ctx.setLineDash([4,2]);
+  ctx.beginPath(); ctx.arc(152, bY+10, 36, 0, Math.PI*2); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.font = '10px sans-serif'; ctx.fillStyle = t.b1;
+  ctx.fillText('OFFICIAL', 152, bY+4); ctx.fillText('SEAL', 152, bY+17);
+
+  // Date
+  ctx.font = '13px "Times New Roman",serif'; ctx.fillStyle = t.sub;
+  ctx.fillText(ds, W/2, bY+18);
+
+  // Signature
+  ctx.font = 'italic 15px serif'; ctx.fillStyle = t.tx; ctx.fillText(tch, W-152, bY);
+  ctx.strokeStyle = t.b1; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(W-238, bY+8); ctx.lineTo(W-66, bY+8); ctx.stroke();
+  ctx.font = '10px sans-serif'; ctx.fillStyle = t.sub;
+  ctx.fillText('Authorised Signature', W-152, bY+21);
+
+  // Credit watermark
+  ctx.font = 'italic 10px sans-serif'; ctx.fillStyle = t.b1; ctx.globalAlpha = 0.38;
+  ctx.fillText('Designed by Yamin · Abdul Jobber Ideal Academy', W/2, H-14);
+  ctx.globalAlpha = 1;
+}
+
+function certOrn(ctx, x, y, c1, c2, fx, fy) {
+  ctx.save(); ctx.translate(x, y);
+  if (fx) ctx.scale(-1, 1); if (fy) ctx.scale(1, -1);
+  ctx.strokeStyle = c1; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(0,12); ctx.lineTo(0,0); ctx.lineTo(12,0); ctx.stroke();
+  ctx.strokeStyle = c2;
+  ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI/2); ctx.stroke();
+  ctx.restore();
+}
+function certWrap(ctx, text, maxW) {
+  const words = text.split(' '), lines = []; let line = '';
+  for (const w of words) {
+    const t = line + (line ? ' ' : '') + w;
+    if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t;
+  }
+  if (line) lines.push(line); return lines;
+}
+
+function updateCertSelect() {
+  $('certStudentSel').innerHTML = '<option value="">— Select a student —</option>' +
+    students.map(s => '<option value="' + s.id + '">' + s.firstName + ' ' + s.lastName + ' (' + (s.cls||'') + ')</option>').join('');
+}
+function fillCertFromStudent() {
+  const s = students.find(x => x.id === gv('certStudentSel')); if (!s) return;
+  $('cName').value  = s.firstName + ' ' + s.lastName;
+  $('cClass').value = s.cls || '';
+  drawCert();
+}
+function goCert(id) {
+  const s = students.find(x => x.id === id); if (!s) return;
+  showPage('certificate');
+  setTimeout(() => {
+    $('cName').value  = s.firstName + ' ' + s.lastName;
+    $('cClass').value = s.cls || '';
+    $('certStudentSel').value = s.id;
+    drawCert();
+  }, 200);
+}
+function dlPNG() {
+  drawCert();
+  const a = document.createElement('a');
+  a.download = 'Certificate_' + (gv('cName') || 'Student') + '.png';
+  a.href = $('cert-canvas').toDataURL('image/png', 1);
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  showToast('✅ Downloaded as PNG!', 's');
+}
+function dlPDF() {
+  if (window.jspdf) { _doPDF(); return; }
+  const sc = document.createElement('script');
+  sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+  sc.onload  = _doPDF;
+  sc.onerror = () => { showToast('⚠️ PDF unavailable, downloading PNG', 'e'); dlPNG(); };
+  document.head.appendChild(sc);
+}
+function _doPDF() {
+  drawCert();
+  const cv  = $('cert-canvas');
+  const img = cv.toDataURL('image/png', 1);
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF({ orientation: 'landscape', unit: 'px', format: [cv.width, cv.height] });
+  pdf.addImage(img, 'PNG', 0, 0, cv.width, cv.height);
+  pdf.save('Certificate_' + (gv('cName') || 'Student') + '.pdf');
+  showToast('✅ Downloaded as PDF!', 's');
+}
+
+/* ─── TOAST ─── */
+function showToast(msg, type) {
+  const el = document.createElement('div');
+  el.className = 'toast toast-' + (type || 's');
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 3200);
+}
+</script>
+</body>
+</html>
